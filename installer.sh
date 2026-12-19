@@ -65,7 +65,7 @@ install_pkg() {
     echo "Installing required packages..."
     echo
     sleep .9
-    pkg install -y python proot git aria2 ncurses-utils
+    pkg install -y python proot git aria2 ncurses-utils || exit 1
 }
 
 install_prootd() {
