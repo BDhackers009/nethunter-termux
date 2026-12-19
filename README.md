@@ -1,108 +1,107 @@
+# NetHunter Termux
 
-# Introduction
+A minimal Kali NetHunter environment for Termux. It runs without root. The installer downloads a verified OCI image for your device architecture and gives you a `kali` command that opens the container.
 
-This is a modified version of Kali Nethunter. This project was created to provide a very minimal and working nethunter environment. This project is only for non rooted users.
+Built by Mustakim Ahmed Sifat (BDhaCkers009).
 
-# Changelog
-* Upgraded the tarballs to 2026-06-29.
-* Upgraded the Kali Linux Version to 2026.3
+## Features
 
-# Features
+- Runs on non-rooted Android. No custom kernel and no Magisk.
+- Small rootfs. The Kali minimal arm64 tarball is about 126 MB. The OCI download is about 240 MB, and the installed environment needs about 1.2 GB free.
+- Fast downloads through aria2. The SHA-256 hash is checked before install.
+- zsh as the default shell, like Kali. The completion cache is prebuilt, so the shell starts quickly.
+- A non-root `kali` user with sudo. Root is still available when you need it.
+- aarch64, arm, i686 and x86_64 builds are published in each release.
+- The `kali` command works from any directory.
 
- * Requires only 1.25 GB of storage.
- * Requires only 131 MB for the rootfs file.
- * Very easy to use.
- * User creation script so you don't have to do it manually.
- * Ready to jump into bug hunting or ethical hacking.
- * Supports arm64/aarch64, amd64, i386, and arm/armhf.
- * Doesn't require a rooted device. Fully runs on non-rooted devices.
+## Requirements
 
-# Installation
-To install the Nethunter-Termux minimal version, copy the command below and paste it in your Termux terminal.
+- Termux from F-Droid or the Termux GitHub releases.
+- About 1.2 GB of free storage.
+- Internet access to GitHub and kali.download.
 
-First, you should update and upgrade Termux by running:
+## Install
+
+Update Termux first:
+
+```sh
+pkg update -y && pkg upgrade -y
 ```
-apt update && apt upgrade -y 
-```
-Or
-```
-pkg up -y
-```
-After upgrading Termux, type the command below to download and install Kali Nethunter: 
 
-```
+Run the installer:
+
+```sh
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/BDhackers009/nethunter-termux/main/installer.sh)"
 ```
 
-OR
+Or download the script and run it:
 
-
-```
-curl -sL https://raw.githubusercontent.com/BDhackers009/nethunter-termux/main/installer.sh -o nethunter_install.sh
-
+```sh
+curl -fsSL https://raw.githubusercontent.com/BDhackers009/nethunter-termux/main/installer.sh -o nethunter_install.sh
 bash nethunter_install.sh
 ```
-# Login 
 
-After installing Kali Linux, type the command below to login to Kali Linux as the root user:
+The installer installs python, proot, git, aria2 and ncurses-utils if they are missing. It clones the proot-distro fork to `~/proot-distro-nh`, fetches the OCI tarball for your architecture from the latest release, checks it against `SHA256SUMS`, installs it as `kali`, and creates the `kali` launcher. It asks before removing an existing container and never removes one on its own.
 
-```
+## Use
+
+Open the non-root `kali` user:
+
+```sh
 kali
 ```
-# User Creation
 
-After logging into Kali Linux, you can find the 'user.sh' file in your HOME directory.
-The default HOME directory for root is /root.
+Open root instead:
 
-First, go to the HOME folder by running: 
-```
-cd /root
+```sh
+kali -u root
 ```
 
-Then run the user.sh script using the command below:
+Update packages inside the container:
 
-```
-bash user.sh
-```
-
-After successfully creating a user, you can simply login as a non-root user from Termux by using the command below:
-
-```
-kali --user [username]
+```sh
+sudo apt update && sudo apt upgrade -y
 ```
 
-Replace [username] with your username and don't forget to remove the brackets.
+Set or change the password for the `kali` user. Run this as root inside the container:
 
-Do not forget to update && upgrade kali:
-
+```sh
+cd ~/proot-distro-nh
+python proot-distro.py login kali -- passwd kali
 ```
-sudo apt update && apt upgrade -y
+
+## Update and reinstall
+
+Run the installer again. It updates `~/proot-distro-nh` and asks about the existing `kali` container. Answer `n` to keep your files or `y` to reinstall from the latest OCI release.
+
+To keep the old container and add a second one:
+
+```sh
+cd ~/proot-distro-nh
+python -m nethunter.install_oci --name kali2
+python proot-distro.py login kali2
 ```
-After updating and upgrading, you can use almost any tool in Kali Linux.
 
-# Video Tutorials:-
+## Troubleshooting
 
-https://youtu.be/89e1o8z7wr0
+If `kali` already exists, the installer asks before touching it. Use `python -m nethunter.install_oci --name othername` to install beside it.
 
-# Issues
+If a shell starts slowly, check that `/root/.cache` exists inside the container. Current releases create it during the image build and warm the zsh completion cache.
 
-__**Issue-01:-**__
-![issue01](https://github.com/BDhackers009/fixpip3/blob/main/issue.png?raw=true)
+The pip problem in older Kali images comes from the platformdirs utility. The fix is documented in the [fixpip3 repository](https://github.com/BDhackers009/fixpip3).
 
-__**FIX-01:-**__
-Currently, Kali Nethunter has this problem with pip. It's not our problem; it's an issue with the platformdirs utility. However, you can fix [this](https://github.com/BDhackers009/fixpip3/blob/main/issue.png?raw=true) error via this [link](https://github.com/BDhackers009/fixpip3). This problem will be resolved in the next update of platformdirs.
+## What this cannot do
 
-## Thanks to
+This is a rootless proot container. It cannot use Wi-Fi monitor mode, packet injection, USB HID or BadUSB, Bluetooth Arsenal, or the phone's internal Wi-Fi hardware. Those need a rooted device and a device-specific NetHunter kernel. Tools that do not need direct hardware access work normally.
 
-[proot-distro](https://github.com/termux/proot-distro)
+## Video tutorial
 
-## Maintainers
-[**Mustakim Ahmed Sifat**](https://github.com/BDhaCKers009)
+[Watch the installation walkthrough](https://youtu.be/89e1o8z7wr0)
 
-# Disclaimer
-Please note that you cannot access any of your hardware accessories such as WiFi. This means you shouldn't try running WiFi hacking tools, etc.
-However, you can use any tool that doesn't require real root permissions.
+## Credits
 
+- [termux/proot-distro](https://github.com/termux/proot-distro) for the container manager.
+- [Kali Linux](https://www.kali.org/) for the rootfs and tools.
+- Mustakim Ahmed Sifat (BDhaCkers009) for this project.
 
-### If you like this project, don't forget to give it a star! ⭐
- 
+Maintainer: [Mustakim Ahmed Sifat](https://github.com/BDhaCKers009)
