@@ -31,14 +31,14 @@ pkg up -y
 After upgrading Termux, type the command below to download and install Kali Nethunter: 
 
 ```
-bash -c "$(curl -fsSL https://git.io/JiZwx)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/BDhackers009/nethunter-termux/main/installer.sh)"
 ```
 
 OR
 
 
 ```
-curl -sL https://git.io/JiZwx -o nethunter_install.sh
+curl -sL https://raw.githubusercontent.com/BDhackers009/nethunter-termux/main/installer.sh -o nethunter_install.sh
 
 bash nethunter_install.sh
 ```
