@@ -86,6 +86,7 @@ create_launcher() {
 #!/bin/bash
 cd "$HOME/proot-distro-nh" || exit 1
 for arg in "$@"; do
+    [[ "$arg" == "--" ]] && break
     case "$arg" in
         -u|--user|--user=*|-u?*)
             exec python proot-distro.py login kali "$@"
