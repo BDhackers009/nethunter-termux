@@ -85,7 +85,14 @@ create_launcher() {
     cat > "$PREFIX/bin/kali" <<'EOF'
 #!/bin/bash
 cd "$HOME/proot-distro-nh" || exit 1
-exec python proot-distro.py login kali "$@"
+for arg in "$@"; do
+    case "$arg" in
+        -u|--user|--user=*|-u?*)
+            exec python proot-distro.py login kali "$@"
+            ;;
+    esac
+done
+exec python proot-distro.py login kali --user kali "$@"
 EOF
     chmod +x "$PREFIX/bin/kali"
 }
@@ -119,16 +126,6 @@ install_nh() {
     echo "Installing Kali Nethunter from the OCI release..."
     echo
     (cd "$HOME/proot-distro-nh" && python -m nethunter.install_oci --name kali)
-}
-
-create_user() {
-    print_banner
-    sleep .6
-    echo "Creating user for Kali Nethunter (Required)"
-    echo 
-    echo
-    (cd "$HOME/proot-distro-nh" && python proot-distro.py login kali -- bash user.sh)
-    echo
 }
 
 main() {
